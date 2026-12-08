@@ -1,0 +1,27 @@
+name: Build Windows portable app
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Fetch FFmpeg
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip -OutFile ffmpeg.zip
+          Expand-Archive ffmpeg.zip -DestinationPath ffmpeg
+          New-Item -ItemType Directory -Force bin
+          $folder = Get-ChildItem ffmpeg -Directory | Select-Object -First 1
+          Copy-Item "$($folder.FullName)/bin/ffmpeg.exe" bin
+          Copy-Item "$($folder.FullName)/bin/ffprobe.exe" bin
+      - name: Package
+        run: pyinstaller --noconfirm --windowed --onedir --name ReelStudioAI --add-binary "bin/ffmpeg.exe;bin" --add-binary "bin/ffprobe.exe;bin" main.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReelStudioAI-Windows
+          path: dist/ReelStudioAI/
