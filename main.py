@@ -24,12 +24,12 @@ class Export(QThread):
             self.progress.emit(100); self.result.emit(out)
         except Exception as e: self.failed.emit(str(e))
     def execute(self,args):
-        p=subprocess.run(args,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,text=True,encoding='utf-8',errors='replace',creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        p=subprocess.run(args,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,text=True,encoding='utf-8',errors='replace',creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         if p.returncode: raise RuntimeError(p.stderr[-3500:])
 
 class Studio(QMainWindow):
     def __init__(self):
-        super().__init__(); self.setWindowTitle('ReelStudio AI | 1.0'); self.resize(1200,780); self.clips=[]; self.worker=None
+        super().__init__(); self.setWindowTitle('ReelStudio AI | 1.0.1'); self.resize(1200,780); self.clips=[]; self.worker=None
         root=QWidget(); self.setCentralWidget(root); layout=QVBoxLayout(root)
         toolbar=QHBoxLayout(); layout.addLayout(toolbar)
         for text,fn in [('Import videos',self.add),('Open project',self.open),('Save project',self.save),('Export MP4',self.export)]:
